@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同い年の偉人</title>
+<meta name="claude:search" content="生年月日を入れると、偉人が自分と同じ年齢のときに何を成し遂げ、どんな逆境や転機の中にいたかがわかるアプリ。同じ誕生日・近い誕生日の偉人も表示する。偉人の人生を横に並べた「人生の物差し」に自分の年齢の線を引き、遅咲きの人も見せる。伝記、年表、誕生日の有名人検索に近い。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, quietly encouraging: a biography shelf, not a self-help poster
+   IDEA a 人生の物差し: the life rulers at the back of a biography series, every life on one age scale
+   PICTURE many lives drawn as lines on one 0–100 age axis, events as dots, a vermilion line at the reader's age
+   COLOUR pure white / sumi ink; 朱 for achievements, 藍 for hardship, 山吹 for turning points
+   TYPE Zen Kaku Gothic New 900 for names and ages, 400/700 for text
+   LAYOUT title + inputs on one row, ruler full width beneath, then tabs and cards; phone: stack in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#17191c,#ecebe7);--mute:light-dark(#62666d,#a3a6ab);--line:light-dark(#e3e3e0,#2c2e32);--soft:light-dark(#f5f5f3,#1b1d20);--a:light-dark(#d9411e,#ff6b47);--s:light-dark(#2f4f9c,#8ea8ff);--t:light-dark(#b88700,#f0c24a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900}
+h1 small{display:block;font-size:16px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:10px}
+.inputs{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input{font:16px/1 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+input:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--a) 50%,transparent);outline-offset:2px}
+.agebox{display:flex;align-items:center;gap:6px}
+.agebox input{width:5.2em;text-align:right}
+.step{width:44px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 20px/1 inherit;font-family:inherit;cursor:pointer}
+.step:hover{background:var(--soft)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.rulerband{padding-top:0}
+.fig{position:relative;min-height:340px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:inherit;font-size:13px;fill:var(--ink)}
+.fig .nm{cursor:pointer;font-weight:700}
+.fig .nm:hover{fill:var(--a)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tab{font:700 17px/1 inherit;font-family:inherit;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:14px 6px;min-height:48px;cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--a)}
+h2{font-size:24px;line-height:1.2;margin:32px 0 6px;font-weight:900}
+h2:first-child{margin-top:0}
+.lead{margin:0 0 16px;color:var(--mute);max-width:46em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer}
+.card:hover{border-color:var(--ink)}
+.card .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.card b{font-size:19px;font-weight:900}
+.yrs{font-size:13px;color:var(--mute);white-space:nowrap}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.tag.a{background:var(--a)}.tag.s{background:var(--s)}.tag.t{background:var(--t);color:#1a1400}
+.card p{margin:8px 0 0}
+.age{font-weight:900;white-space:nowrap}
+.next{font-size:15px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
+.next .age{color:var(--a)}
+.bday{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:start;border:1.5px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;cursor:pointer}
+.bday .dt{font-size:clamp(36px,6vw,56px);font-weight:900;line-height:1;color:var(--a);white-space:nowrap}
+.bday .dt small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:8px}
+.bday h3{margin:0;font-size:22px;font-weight:900}
+.bday p{margin:6px 0 0}
+.empty{padding:20px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mute)}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(680px,calc(100vw - 24px));width:100%;max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(10,10,12,.5)}
+.dl{padding:24px clamp(18px,4vw,32px) 28px}
+.dl h3{font-size:32px;line-height:1.1;margin:0;font-weight:900}
+.dl .who{color:var(--mute);margin:6px 0 16px}
+.adv{background:var(--soft);border-left:4px solid var(--s);padding:12px 16px;border-radius:0 10px 10px 0;margin:0 0 20px}
+.adv strong{display:block;font-size:13px;color:var(--s)}
+ol.tl{list-style:none;margin:0;padding:0;position:relative}
+ol.tl:before{content:"";position:absolute;left:5em;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{display:grid;grid-template-columns:4.6em 1fr;gap:0 1.4em;padding:6px 0;position:relative}
+.tl li:after{content:"";position:absolute;left:calc(5em - 5px);top:14px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.tl .ag{text-align:right;font-weight:900;white-space:nowrap}
+.tl li.you{color:var(--a);font-weight:700}
+.tl li.you:after{background:var(--bg);border:3px solid var(--a)}
+.src{font-size:13px;color:var(--mute);margin:18px 0 0}
+.src a{color:inherit}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{font:700 16px/1 inherit;font-family:inherit;min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+#shot{display:none;margin-top:18px}
+#shot img{width:100%;max-width:360px;border-radius:12px;border:1px solid var(--line);display:block}
+#shot p{font-size:13px;color:var(--mute)}
+.x{position:sticky;top:0;float:right;margin:12px 12px 0 0;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:22px;cursor:pointer}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){header .wrap{display:block}.inputs{margin-top:18px}.bday{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>同い年の偉人<small>あの人は、あなたの歳に何をしていたか。</small></h1>
+  <div class="inputs">
+    <label for="bd">生年月日<input id="bd" type="date" min="1900-01-01"></label>
+    <label for="ag">年齢を変えて見る<span class="agebox"><button class="step" id="minus" aria-label="1歳下">−</button><input id="ag" type="number" min="1" max="100" inputmode="numeric"><button class="step" id="plus" aria-label="1歳上">＋</button></span></label>
+  </div>
+</div></header>
+
+<section class="band rulerband"><div class="wrap">
+  <div class="fig" id="fig"><svg id="ruler" role="img" aria-label="偉人の人生を年齢の物差しに並べた図"></svg></div>
+  <div class="key"><span><i style="background:var(--a)"></i>成し遂げた</span><span><i style="background:var(--s)"></i>逆境</span><span><i style="background:var(--t)"></i>転機</span><span>線の長さは生きた年数。名前を押すと来歴が見られます。</span></div>
+</div></section>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-age" aria-selected="true">同い年の偉人</button>
+    <button class="tab" role="tab" id="t-bd" aria-selected="false">誕生日の偉人</button>
+  </div>
+  <div id="out"></div>
+</div></main>
+
+<footer class="band"><div class="wrap">試作版：収録は国内外の偉人<span id="cnt"></span>人。生年月日・没年月日はWikidataとWikipediaで、出来事はWikipedia日本語版・英語版の本文で照合しています（2026年12月8日時点）。年齢は満年齢で、月日がわからない出来事は「35〜36歳」のように幅で示します。日付は新暦（グレゴリオ暦）。</div></footer>
+
+<dialog id="dlg"><button class="x" id="close" aria-label="閉じる">×</button><div class="dl" id="dl"></div></dialog>
+
+<script src="data.js"></script>
+<script>
+{
+const P=(window.IJIN||[]).map((p,i)=>Object.assign(p,{id:i,ev:p.ev.map(e=>Object.assign(e,{lo:e.lo??e.age}))}));
+P.forEach(p=>{const fa=p.ev.find(e=>e.k==="a");p.first=fa?fa.lo:999});
+const N=P.length;
+const LBL={a:"成し遂げた",s:"逆境",t:"転機"};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const A=e=>e.lo<e.age?`${e.lo}〜${e.age}歳`:`${e.age}歳`;
+const dist=(e,a)=>a<e.lo?e.lo-a:a>e.age?a-e.age:0;
+const life=p=>`${p.y}年生まれ・${p.da}歳で没`;
+
+let st={bd:"1994-02-12",age:32,tab:"age"};
+try{const s=JSON.parse(localStorage.getItem("onaidoshi")||"null");if(s&&s.bd)st.bd=s.bd}catch(e){}
+function today(){const t=new Date();return{y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()}}
+function ageOf(bd){const[y,m,d]=bd.split("-").map(Number);const t=today();let a=t.y-y;if(t.m<m||(t.m===m&&t.d<d))a--;return a}
+st.age=Math.max(1,Math.min(100,ageOf(st.bd)));
+function save(){try{localStorage.setItem("onaidoshi",JSON.stringify({bd:st.bd}))}catch(e){}}
+
+function nextA(p,e){const i=p.ev.indexOf(e);return e.k==="a"?null:p.ev.find((x,j)=>x.k==="a"&&(x.yr>e.yr||(x.yr===e.yr&&j>i)))||null}
+function near(kinds,a,min){let out=[];for(let k=0;k<=3&&out.length<min;k++){out=[];P.forEach(p=>p.ev.forEach(e=>{if(kinds.includes(e.k)&&dist(e,a)<=k&&(e.k==="a"||nextA(p,e)))out.push({p,e})}))}
+  return out.sort((x,y)=>dist(x.e,a)-dist(y.e,a)||(x.e.lo<x.e.age)-(y.e.lo<y.e.age)||x.e.age-y.e.age)}
+function card(p,e,a){const nx=e.k!=="a"?nextA(p,e):null;
+  return `<button class="card" data-id="${p.id}"><span class="top"><span class="tag ${e.k}">${LBL[e.k]}</span><b>${esc(p.n)}</b><span class="yrs">${esc(p.f)}</span></span>
+  <p><span class="age">${A(e)}</span> <span class="yrs">${e.yr}年</span>　${esc(e.tx)}</p>
+  ${nx?`<p class="next">→ <span class="age">${nx.yr===e.yr?"同じ年":(nx.yr-e.yr)+"年後"}</span>　${esc(nx.tx)}</p>`:""}</button>`}
+
+function lateList(a){return P.filter(p=>p.first>a&&p.first<999&&p.da>a).sort((x,y)=>x.first-y.first)}
+function spread(l,k){if(l.length<=k)return l;return Array.from({length:k},(_,i)=>l[Math.round(i*(l.length-1)/(k-1))])}
+const grid=(l,f)=>l.length?`<div class="grid">${l.map(f).join("")}</div>`:`<p class="empty">この歳の前後の記録は、まだ収録していません。</p>`;
+function renderAge(){const a=st.age;
+  const ach=near(["a"],a,3), low=near(["s","t"],a,3), late=lateList(a);
+  let h=`<h2>${a}歳で、成し遂げた人</h2><p class="lead">${!ach.length?"":ach.some(o=>dist(o.e,a)===0)?"ちょうどこの歳に大きな仕事をした人たち。":"この歳ちょうどの記録が少ないので、前後の歳も入れています。"}</p>${grid(ach.slice(0,9),o=>card(o.p,o.e,a))}`;
+  h+=`<h2>${a}歳で、どん底や転機の中にいた人</h2><p class="lead">成功の前にあったこと。矢印の先が、その後に成し遂げたことです。</p>${grid(low.slice(0,9),o=>card(o.p,o.e,a))}`;
+  h+=`<h2>${a}歳では、まだ何者でもなかった人</h2><p class="lead">収録した${N}人のうち${late.length}人が、あなたより年上になってから最初の大仕事をしています。</p>`;
+  h+=late.length?`<div class="grid">${spread(late,9).map(p=>{const now=[...p.ev].reverse().find(e=>e.lo<=a);const fa=p.ev.find(e=>e.k==="a");
+    return `<button class="card" data-id="${p.id}"><span class="top"><b>${esc(p.n)}</b><span class="yrs">${esc(p.f)}</span></span>
+    <p><span class="age">${a}歳のころ</span>　${now?(now.age<a?`${A(now)}で「${esc(now.tx)}」。まだ芽は出ていない`:esc(now.tx)):"まだ記録に残る活動はない"}</p>
+    <p class="next">→ <span class="age">${A(fa)}</span>　${esc(fa.tx)}</p></button>`}).join("")}</div>`:`<p class="empty">収録している偉人は全員、${a}歳までに最初の大仕事を終えています。</p>`;
+  return h}
+
+function doy(m,d){return Math.round((Date.UTC(2001,m-1,d)-Date.UTC(2001,0,1))/864e5)}
+function renderBd(){const[,m,d]=st.bd.split("-").map(Number);const me=doy(m,d);
+  const ranked=P.map(p=>{let df=doy(p.m,p.d)-me;if(df>182)df-=365;if(df<-182)df+=365;return{p,df}}).sort((x,y)=>Math.abs(x.df)-Math.abs(y.df));
+  const same=ranked.filter(o=>o.df===0), rest=ranked.filter(o=>o.df!==0).slice(0,same.length?3:4);
+  const big=(o)=>{const p=o.p;const top=p.ev.filter(e=>e.k==="a").pop()||p.ev[0];
+    return `<div class="bday card" data-id="${p.id}"><div class="dt">${p.m}/${p.d}<small>${o.df===0?"あなたと同じ日":(o.df>0?o.df+"日あと":-o.df+"日まえ")}</small></div><div><h3>${esc(p.n)}</h3><span class="yrs">${esc(p.f)}・${life(p)}</span><p>${esc(p.adv)}</p><p class="next">→ <span class="age">${A(top)}</span>　${esc(top.tx)}</p></div></div>`};
+  let h=`<h2>${m}月${d}日生まれの偉人</h2>`;
+  h+=same.length?`<p class="lead">あなたと同じ誕生日の人が${same.length}人います。</p>${same.map(big).join("")}`:`<p class="empty">収録している${N}人には、${m}月${d}日生まれの人はいませんでした。誕生日がいちばん近い人を出しています。</p>`;
+  h+=`<h2>誕生日が近い偉人</h2><p class="lead">前後に生まれた人たち。</p>${rest.map(big).join("")}`;
+  return h}
+
+function render(){$("bd").value=st.bd;$("ag").value=st.age;
+  $("t-age").setAttribute("aria-selected",st.tab==="age");$("t-bd").setAttribute("aria-selected",st.tab==="bd");
+  $("out").innerHTML=st.tab==="age"?renderAge():renderBd();draw()}
+
+// 人生の物差し
+const svg=$("ruler"),fig=$("fig");
+function rows(){const a=st.age;const pick=[];const add=p=>{if(p&&!pick.includes(p)&&pick.length<10)pick.push(p)};
+  near(["a"],a,3).slice(0,3).forEach(o=>add(o.p));near(["s","t"],a,3).slice(0,3).forEach(o=>add(o.p));spread(lateList(a),4).forEach(add);
+  P.slice().sort((x,y)=>Math.abs(x.first-a)-Math.abs(y.first-a)).forEach(add);return pick.sort((x,y)=>x.first-y.first)}
+function draw(){const rs=rows(),n=rs.length,narrow=fig.clientWidth<520;const rh=narrow?30:34;fig.style.height=(n*rh+64)+"px";
+  const W=fig.clientWidth,H=fig.clientHeight,L=narrow?104:170,R=16,T=34,B=30;const x=v=>L+(W-L-R)*v/100;const y=i=>T+(i+.5)*(H-T-B)/n;
+  let s="";for(let v=0;v<=100;v+=narrow?20:10){s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T-6}" y2="${H-B}" stroke="var(--line)"/>${v===90?"":`<text x="${x(v)}" y="${H-10}" text-anchor="${v===100?"end":"middle"}" style="fill:var(--mute)">${v}${v===100?"歳":""}</text>`}`}
+  rs.forEach((p,i)=>{const yy=y(i);const nm=narrow&&p.n.length>7?p.n.slice(0,6)+"…":p.n;
+    s+=`<text class="nm" data-id="${p.id}" x="${L-12}" y="${yy+5}" text-anchor="end">${esc(nm)}</text>`;
+    s+=`<line x1="${x(0)}" x2="${x(Math.min(100,p.da))}" y1="${yy}" y2="${yy}" stroke="var(--ink)" stroke-opacity=".28" stroke-width="2"/>`;
+    p.ev.forEach(e=>{s+=`<circle cx="${x(Math.min(100,e.age))}" cy="${yy}" r="${e.k==="a"?6:5}" fill="var(--${e.k})" stroke="var(--bg)" stroke-width="2"><title>${esc(p.n)} ${A(e)}：${esc(e.tx)}</title></circle>`})});
+  const ax=x(st.age);s+=`<line x1="${ax}" x2="${ax}" y1="${T-8}" y2="${H-B}" stroke="var(--a)" stroke-width="3"/>`;
+  const lab=`あなた ${st.age}歳`,anc=ax>W-90?"end":ax<L+40?"start":"middle";
+  s+=`<text x="${ax}" y="${T-14}" text-anchor="${anc}" style="fill:var(--a);font-weight:900;font-size:14px">${lab}</text>`;
+  svg.innerHTML=s}
+const ro=new ResizeObserver(()=>draw());ro.observe(fig);
+
+// 詳細と共有画像
+const dlg=$("dlg");let cur=null;
+function open(id){const p=P[id];cur=p;const a=st.age;let placed=false;
+  let tl=p.ev.map(e=>{let pre="";if(!placed&&e.lo>a){placed=true;pre=`<li class="you" style="--c:var(--a)"><span class="ag">${a}歳</span><span>いまのあなた</span></li>`}
+    return pre+`<li style="--c:var(--${e.k})"><span class="ag">${A(e)}</span><span><span class="tag ${e.k}">${LBL[e.k]}</span> ${esc(e.tx)} <span class="yrs">${e.yr}年</span></span></li>`}).join("");
+  if(!placed&&a<=p.da)tl+=`<li class="you" style="--c:var(--a)"><span class="ag">${a}歳</span><span>いまのあなた</span></li>`;
+  $("dl").innerHTML=`<h3>${esc(p.n)}</h3><p class="who">${esc(p.f)}・${p.y}年${p.m}月${p.d}日生まれ・${p.da}歳で没</p>
+  <div class="adv"><strong>来歴と逆境</strong>${esc(p.adv)}</div><ol class="tl">${tl}</ol>
+  <p class="src">出典：Wikipedia <a href="https://ja.wikipedia.org/wiki/${encodeURIComponent(p.src.ja)}" target="_blank" rel="noopener">日本語版</a>${p.src.en?`・<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.src.en.replace(/ /g,"_"))}" target="_blank" rel="noopener">英語版</a>`:""}（2026年12月8日時点の記事と照合）</p>
+  <div class="acts"><button class="btn" id="mk">シェア画像をつくる</button><button class="btn ghost" id="cp">文章をコピー</button></div>
+  <div id="shot"><img alt="シェア用の画像"><p>画像を長押し（右クリック）で保存できます。</p></div>`;
+  dlg.showModal()}
+function shareText(p){const a=st.age;const at=p.ev.filter(e=>dist(e,a)===0);const bef=[...p.ev].reverse().find(e=>e.lo<=a);const fa=p.ev.find(e=>e.k==="a"&&e.age>a);
+  let t=at.length?`${A(at[0])}のとき、${p.n}は「${at[0].tx}」。`:bef?`${a}歳のころの${p.n}は、${A(bef)}で「${bef.tx}」のあと、まだ途中だった。`:`${a}歳のころ、${p.n}はまだ何者でもなかった。`;
+  if(fa)t+=`${A(fa)}で「${fa.tx}」。`;return t}
+function wrapText(c,t,x,y,w,lh,max){let line="",n=1;for(const ch of t){if(c.measureText(line+ch).width>w){if(n>=max){c.fillText(line.slice(0,-1)+"…",x,y);return y+lh}c.fillText(line,x,y);y+=lh;n++;line=ch}else line+=ch}c.fillText(line,x,y);return y+lh}
+function makeImg(){const p=cur,cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const c=cv.getContext("2d");
+  const F='"Zen Kaku Gothic New","Hiragino Sans",sans-serif';const ver="#d9411e",ink="#17191c",ind="#2f4f9c";
+  c.fillStyle="#fff";c.fillRect(0,0,1080,1350);c.fillStyle=ver;c.fillRect(0,0,1080,300);
+  c.fillStyle="#fff";c.font=`900 150px ${F}`;c.fillText(`${st.age}歳`,80,210);c.font=`700 40px ${F}`;c.fillText("あの人は、この歳に",80,268);
+  c.fillStyle=ink;c.font=`900 84px ${F}`;let y=wrapText(c,p.n,80,430,920,96,2);
+  c.font=`400 44px ${F}`;y=wrapText(c,shareText(p),80,y+20,920,68,8);
+  c.fillStyle=ind;c.font=`700 32px ${F}`;y=Math.max(y+10,1000);c.fillText("来歴と逆境",80,y);c.fillStyle="#555";c.font=`400 32px ${F}`;wrapText(c,p.adv,80,y+52,920,48,4);
+  c.fillStyle=ink;c.font=`700 30px ${F}`;c.fillText("同い年の偉人",80,1300);
+  const sh=$("shot");sh.querySelector("img").src=cv.toDataURL("image/png");sh.style.display="block"}
+$("dl").addEventListener("click",ev=>{if(ev.target.id==="mk")makeImg();if(ev.target.id==="cp"){const b=ev.target;navigator.clipboard.writeText(shareText(cur)+" #同い年の偉人").then(()=>b.textContent="コピーしました",()=>b.textContent="コピーできませんでした")}});
+$("close").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-id]");if(t&&!dlg.contains(t))open(+t.dataset.id)});
+
+$("bd").addEventListener("change",e=>{if(!e.target.value)return;st.bd=e.target.value;st.age=Math.max(1,Math.min(100,ageOf(st.bd)));save();render()});
+const setAge=v=>{v=Math.max(1,Math.min(100,v|0));if(!v)return;st.age=v;render()};
+$("ag").addEventListener("change",e=>setAge(+e.target.value));
+$("minus").onclick=()=>setAge(st.age-1);$("plus").onclick=()=>setAge(st.age+1);
+$("t-age").onclick=()=>{st.tab="age";render()};$("t-bd").onclick=()=>{st.tab="bd";render()};
+document.getElementById("cnt").textContent=N;
+render();
+}
+</script>
+</body>
+</html>
