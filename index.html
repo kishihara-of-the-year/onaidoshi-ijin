@@ -81,6 +81,10 @@ ol.tl:before{content:"";position:absolute;left:5em;top:6px;bottom:6px;width:2px;
 .tl li.you{color:var(--a);font-weight:700}
 .tl li.you:after{background:var(--bg);border:3px solid var(--a)}
 .src{font-size:13px;color:var(--mute);margin:18px 0 0}
+.qt{margin:0 0 20px;padding:4px 0 4px 18px;border-left:4px solid var(--ink,#17191c)}
+.qt p{margin:0;font-size:19px;font-weight:700;line-height:1.6}
+.qt .o{font-size:13px;font-weight:400;color:var(--mute);margin-top:6px;font-style:italic}
+.qt .s{font-size:12px;color:var(--mute);margin-top:6px}
 .src a{color:inherit}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .btn{font:700 16px/1 inherit;font-family:inherit;min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
@@ -201,8 +205,9 @@ function open(id){const p=P[id];cur=p;const a=st.age;let placed=false;
     return pre+`<li style="--c:var(--${e.k})"><span class="ag">${A(e)}</span><span><span class="tag ${e.k}">${LBL[e.k]}</span> ${esc(e.tx)} <span class="yrs">${e.yr}年</span></span></li>`}).join("");
   if(!placed&&a<=p.da)tl+=`<li class="you" style="--c:var(--a)"><span class="ag">${a}歳</span><span>いまのあなた</span></li>`;
   $("dl").innerHTML=`<h3>${esc(p.n)}</h3><p class="who">${esc(p.f)}・${p.y}年${p.m}月${p.d}日生まれ・${p.da}歳で没</p>
+  ${p.q?`<blockquote class="qt"><p>「${esc(p.q.t)}」</p>${p.q.o?`<p class="o">${esc(p.q.o)}</p>`:""}<p class="s">${p.q.a?"本人の言葉と伝わるもの（出典は確かめられていません）":"出典："+esc(p.q.s||"")}${p.q.o?"・日本語訳はこのアプリによる":""}</p></blockquote>`:""}
   <div class="adv"><strong>来歴と逆境</strong>${esc(p.adv)}</div><ol class="tl">${tl}</ol>
-  <p class="src">出典：Wikipedia <a href="https://ja.wikipedia.org/wiki/${encodeURIComponent(p.src.ja)}" target="_blank" rel="noopener">日本語版</a>${p.src.en?`・<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.src.en.replace(/ /g,"_"))}" target="_blank" rel="noopener">英語版</a>`:""}（2026年12月8日時点の記事と照合）</p>
+  <p class="src">出典：Wikipedia <a href="https://ja.wikipedia.org/wiki/${encodeURIComponent(p.src.ja)}" target="_blank" rel="noopener">日本語版</a>${p.src.en?`・<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.src.en.replace(/ /g,"_"))}" target="_blank" rel="noopener">英語版</a>`:""}（2026年12月8日時点の記事と照合）${p.q?`。名言は ${p.q.w?`<a href="https://${p.q.w.split("|")[0]}.wikiquote.org/wiki/${encodeURIComponent(p.q.w.split("|")[1].replace(/ /g,"_"))}" target="_blank" rel="noopener">Wikiquote</a>`:"Wikiquote"} から`:""}</p>
   <div class="acts"><button class="btn" id="mk">シェア画像をつくる</button><button class="btn ghost" id="cp">文章をコピー</button></div>
   <div id="shot"><img alt="シェア用の画像"><p>画像を長押し（右クリック）で保存できます。</p></div>`;
   dlg.showModal()}
